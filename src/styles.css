@@ -1,0 +1,106 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-gold: var(--gold);
+  --color-neon: var(--neon);
+  --font-display: "Oswald", "Bebas Neue", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.5rem;
+  /* Bright Kazakhstan — dark gaming palette */
+  --background: oklch(0.14 0.02 150);
+  --foreground: oklch(0.97 0.01 150);
+  --card: oklch(0.18 0.025 150);
+  --card-foreground: oklch(0.97 0.01 150);
+  --popover: oklch(0.16 0.02 150);
+  --popover-foreground: oklch(0.97 0.01 150);
+  --primary: oklch(0.78 0.24 142);          /* neon green */
+  --primary-foreground: oklch(0.12 0.02 150);
+  --secondary: oklch(0.22 0.03 150);
+  --secondary-foreground: oklch(0.97 0.01 150);
+  --muted: oklch(0.22 0.02 150);
+  --muted-foreground: oklch(0.68 0.02 150);
+  --accent: oklch(0.85 0.16 92);            /* gold */
+  --accent-foreground: oklch(0.14 0.02 150);
+  --destructive: oklch(0.6 0.24 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.28 0.04 150 / 60%);
+  --input: oklch(0.22 0.03 150);
+  --ring: oklch(0.78 0.24 142);
+  --gold: oklch(0.85 0.16 92);
+  --neon: oklch(0.82 0.27 142);
+
+  --gradient-hero: radial-gradient(ellipse at top, oklch(0.22 0.08 142 / 0.6), transparent 60%), linear-gradient(180deg, oklch(0.1 0.02 150), oklch(0.14 0.02 150));
+  --gradient-neon: linear-gradient(135deg, oklch(0.82 0.27 142), oklch(0.6 0.22 142));
+  --gradient-gold: linear-gradient(135deg, oklch(0.9 0.18 92), oklch(0.7 0.16 60));
+  --shadow-neon: 0 0 40px oklch(0.78 0.24 142 / 0.45), 0 0 80px oklch(0.78 0.24 142 / 0.2);
+  --shadow-gold: 0 0 30px oklch(0.85 0.16 92 / 0.4);
+  --shadow-card: 0 10px 40px -10px oklch(0 0 0 / 0.6);
+}
+
+.dark { color-scheme: dark; }
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    background-image:
+      radial-gradient(circle at 20% 10%, oklch(0.78 0.24 142 / 0.08), transparent 40%),
+      radial-gradient(circle at 80% 60%, oklch(0.85 0.16 92 / 0.05), transparent 40%);
+  }
+  h1,h2,h3,h4 { font-family: var(--font-display); letter-spacing: 0.01em; }
+  h1,h2,h3,h4 { font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+}
+
+@layer utilities {
+  .text-gradient-neon {
+    background: var(--gradient-neon);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-gold {
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glow-neon { box-shadow: var(--shadow-neon); }
+  .glow-gold { box-shadow: var(--shadow-gold); }
+  .bg-grid {
+    background-image: linear-gradient(oklch(0.78 0.24 142 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(0.78 0.24 142 / 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+}

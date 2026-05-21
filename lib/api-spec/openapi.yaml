@@ -1,0 +1,1412 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Bright Kazakhstan CRMP Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: forum
+    description: Forum system
+  - name: news
+    description: News and announcements
+  - name: server
+    description: Server statistics
+  - name: admin
+    description: Admin operations
+  - name: donations
+    description: Donation products
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # Auth endpoints
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Request password reset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordInput"
+      responses:
+        "200":
+          description: Reset email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset password with token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordInput"
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # Users
+  /users:
+    get:
+      operationId: getUsers
+      tags: [users]
+      summary: List users
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: role
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: User list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}/ban:
+    post:
+      operationId: banUser
+      tags: [users]
+      summary: Ban a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BanInput"
+      responses:
+        "200":
+          description: User banned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /users/{id}/unban:
+    post:
+      operationId: unbanUser
+      tags: [users]
+      summary: Unban a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User unbanned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # Forum categories
+  /forum/categories:
+    get:
+      operationId: getForumCategories
+      tags: [forum]
+      summary: Get forum categories
+      responses:
+        "200":
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ForumCategory"
+    post:
+      operationId: createForumCategory
+      tags: [forum]
+      summary: Create forum category (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumCategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumCategory"
+
+  # Forum threads
+  /forum/threads:
+    get:
+      operationId: getForumThreads
+      tags: [forum]
+      summary: Get forum threads
+      parameters:
+        - name: categoryId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Threads list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreadListResponse"
+    post:
+      operationId: createForumThread
+      tags: [forum]
+      summary: Create a thread
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThreadInput"
+      responses:
+        "201":
+          description: Thread created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumThread"
+
+  /forum/threads/{id}:
+    get:
+      operationId: getForumThread
+      tags: [forum]
+      summary: Get thread with posts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Thread detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreadDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteForumThread
+      tags: [forum]
+      summary: Delete thread (mod/admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /forum/threads/{id}/pin:
+    post:
+      operationId: pinForumThread
+      tags: [forum]
+      summary: Pin/unpin thread
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pinned state toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # Forum posts
+  /forum/posts:
+    post:
+      operationId: createForumPost
+      tags: [forum]
+      summary: Reply to a thread
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostInput"
+      responses:
+        "201":
+          description: Post created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPost"
+
+  /forum/posts/{id}:
+    patch:
+      operationId: updateForumPost
+      tags: [forum]
+      summary: Edit a post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostUpdate"
+      responses:
+        "200":
+          description: Updated post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPost"
+    delete:
+      operationId: deleteForumPost
+      tags: [forum]
+      summary: Delete a post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /forum/posts/{id}/like:
+    post:
+      operationId: likeForumPost
+      tags: [forum]
+      summary: Toggle like on a post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Like toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LikeResponse"
+
+  # Forum stats (wow endpoint)
+  /forum/stats:
+    get:
+      operationId: getForumStats
+      tags: [forum]
+      summary: Get forum statistics
+      responses:
+        "200":
+          description: Forum stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumStats"
+
+  /forum/recent:
+    get:
+      operationId: getRecentActivity
+      tags: [forum]
+      summary: Get recent forum activity
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecentActivity"
+
+  # News
+  /news:
+    get:
+      operationId: getNews
+      tags: [news]
+      summary: Get news list
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: News list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsListResponse"
+    post:
+      operationId: createNews
+      tags: [news]
+      summary: Create news post (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsPost"
+
+  /news/{id}:
+    get:
+      operationId: getNewsPost
+      tags: [news]
+      summary: Get single news post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: News post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsPost"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateNews
+      tags: [news]
+      summary: Update news post (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsPost"
+    delete:
+      operationId: deleteNews
+      tags: [news]
+      summary: Delete news post (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # Server stats
+  /server/stats:
+    get:
+      operationId: getServerStats
+      tags: [server]
+      summary: Get live server statistics
+      responses:
+        "200":
+          description: Server stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerStats"
+
+  # Donations
+  /donations/products:
+    get:
+      operationId: getDonationProducts
+      tags: [donations]
+      summary: Get available donation products
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DonationProduct"
+    post:
+      operationId: createDonationProduct
+      tags: [donations]
+      summary: Create donation product (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DonationProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DonationProduct"
+
+  /donations/products/{id}:
+    patch:
+      operationId: updateDonationProduct
+      tags: [donations]
+      summary: Update donation product (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DonationProductUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DonationProduct"
+    delete:
+      operationId: deleteDonationProduct
+      tags: [donations]
+      summary: Delete donation product (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # Admin
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin dashboard statistics
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: ["string", "null"]
+      required:
+        - success
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+
+    RegisterInput:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    ForgotPasswordInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    ResetPasswordInput:
+      type: object
+      required: [token, password]
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+          minLength: 6
+
+    User:
+      type: object
+      required: [id, username, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [user, moderator, admin, super_admin]
+        avatar:
+          type: ["string", "null"]
+        signature:
+          type: ["string", "null"]
+        reputation:
+          type: integer
+        isBanned:
+          type: boolean
+        banReason:
+          type: ["string", "null"]
+        postCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    UserProfile:
+      type: object
+      required: [id, username, role, createdAt, recentPosts]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+          enum: [user, moderator, admin, super_admin]
+        avatar:
+          type: ["string", "null"]
+        signature:
+          type: ["string", "null"]
+        reputation:
+          type: integer
+        postCount:
+          type: integer
+        isBanned:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        recentPosts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumPost"
+
+    UserUpdate:
+      type: object
+      properties:
+        username:
+          type: ["string", "null"]
+        avatar:
+          type: ["string", "null"]
+        signature:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+
+    UserListResponse:
+      type: object
+      required: [users, total, page, limit]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    BanInput:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+        duration:
+          type: ["integer", "null"]
+          description: Ban duration in hours, null means permanent
+
+    ForumCategory:
+      type: object
+      required: [id, name, nameRu, description, slug, threadCount, postCount, order]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameRu:
+          type: string
+        description:
+          type: string
+        descriptionRu:
+          type: ["string", "null"]
+        slug:
+          type: string
+        icon:
+          type: ["string", "null"]
+        order:
+          type: integer
+        threadCount:
+          type: integer
+        postCount:
+          type: integer
+        lastThread:
+          $ref: "#/components/schemas/ForumThread"
+
+    ForumCategoryInput:
+      type: object
+      required: [name, nameRu, description, slug, order]
+      properties:
+        name:
+          type: string
+        nameRu:
+          type: string
+        description:
+          type: string
+        descriptionRu:
+          type: ["string", "null"]
+        slug:
+          type: string
+        icon:
+          type: ["string", "null"]
+        order:
+          type: integer
+
+    ForumThread:
+      type: object
+      required: [id, title, categoryId, authorId, authorName, postCount, viewCount, isPinned, isLocked, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        categoryId:
+          type: integer
+        categoryName:
+          type: ["string", "null"]
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        authorAvatar:
+          type: ["string", "null"]
+        postCount:
+          type: integer
+        viewCount:
+          type: integer
+        isPinned:
+          type: boolean
+        isLocked:
+          type: boolean
+        lastPostAt:
+          type: ["string", "null"]
+          format: date-time
+        lastPostAuthor:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ThreadInput:
+      type: object
+      required: [title, categoryId, content]
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 200
+        categoryId:
+          type: integer
+        content:
+          type: string
+          minLength: 10
+
+    ThreadListResponse:
+      type: object
+      required: [threads, total, page, limit]
+      properties:
+        threads:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumThread"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    ThreadDetail:
+      type: object
+      required: [thread, posts, total, page]
+      properties:
+        thread:
+          $ref: "#/components/schemas/ForumThread"
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumPost"
+        total:
+          type: integer
+        page:
+          type: integer
+
+    ForumPost:
+      type: object
+      required: [id, threadId, authorId, authorName, content, likeCount, createdAt]
+      properties:
+        id:
+          type: integer
+        threadId:
+          type: integer
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        authorAvatar:
+          type: ["string", "null"]
+        authorRole:
+          type: string
+        authorReputation:
+          type: integer
+        authorPostCount:
+          type: integer
+        content:
+          type: string
+        likeCount:
+          type: integer
+        isLikedByMe:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    PostInput:
+      type: object
+      required: [threadId, content]
+      properties:
+        threadId:
+          type: integer
+        content:
+          type: string
+          minLength: 5
+
+    PostUpdate:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 5
+
+    LikeResponse:
+      type: object
+      required: [liked, likeCount]
+      properties:
+        liked:
+          type: boolean
+        likeCount:
+          type: integer
+
+    ForumStats:
+      type: object
+      required: [totalThreads, totalPosts, totalUsers, onlineUsers, topPosters]
+      properties:
+        totalThreads:
+          type: integer
+        totalPosts:
+          type: integer
+        totalUsers:
+          type: integer
+        onlineUsers:
+          type: integer
+        topPosters:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopPoster"
+
+    TopPoster:
+      type: object
+      required: [userId, username, postCount]
+      properties:
+        userId:
+          type: integer
+        username:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        postCount:
+          type: integer
+        role:
+          type: string
+
+    RecentActivity:
+      type: object
+      required: [id, type, title, authorName, categoryName, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [thread, post]
+        title:
+          type: string
+        threadId:
+          type: integer
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        authorAvatar:
+          type: ["string", "null"]
+        categoryName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    NewsPost:
+      type: object
+      required: [id, title, content, authorId, authorName, publishedAt, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        titleRu:
+          type: ["string", "null"]
+        content:
+          type: string
+        contentRu:
+          type: ["string", "null"]
+        excerpt:
+          type: ["string", "null"]
+        coverImage:
+          type: ["string", "null"]
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        publishedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    NewsInput:
+      type: object
+      required: [title, content]
+      properties:
+        title:
+          type: string
+        titleRu:
+          type: ["string", "null"]
+        content:
+          type: string
+        contentRu:
+          type: ["string", "null"]
+        excerpt:
+          type: ["string", "null"]
+        coverImage:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+
+    NewsUpdate:
+      type: object
+      properties:
+        title:
+          type: ["string", "null"]
+        titleRu:
+          type: ["string", "null"]
+        content:
+          type: ["string", "null"]
+        contentRu:
+          type: ["string", "null"]
+        excerpt:
+          type: ["string", "null"]
+        coverImage:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+
+    NewsListResponse:
+      type: object
+      required: [news, total, page, limit]
+      properties:
+        news:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewsPost"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    ServerStats:
+      type: object
+      required: [onlinePlayers, maxPlayers, serverName, serverIp, serverPort, uptime, version]
+      properties:
+        onlinePlayers:
+          type: integer
+        maxPlayers:
+          type: integer
+        serverName:
+          type: string
+        serverIp:
+          type: string
+        serverPort:
+          type: integer
+        uptime:
+          type: number
+        version:
+          type: string
+        map:
+          type: string
+        mode:
+          type: string
+
+    DonationProduct:
+      type: object
+      required: [id, name, nameRu, description, price, currency, isActive, category, order]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameRu:
+          type: string
+        description:
+          type: string
+        descriptionRu:
+          type: ["string", "null"]
+        price:
+          type: number
+        currency:
+          type: string
+        isActive:
+          type: boolean
+        category:
+          type: string
+        image:
+          type: ["string", "null"]
+        order:
+          type: integer
+        isFeatured:
+          type: boolean
+
+    DonationProductInput:
+      type: object
+      required: [name, nameRu, description, price, currency, category, order]
+      properties:
+        name:
+          type: string
+        nameRu:
+          type: string
+        description:
+          type: string
+        descriptionRu:
+          type: ["string", "null"]
+        price:
+          type: number
+        currency:
+          type: string
+        category:
+          type: string
+        image:
+          type: ["string", "null"]
+        order:
+          type: integer
+        isFeatured:
+          type: boolean
+
+    DonationProductUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        nameRu:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        price:
+          type: ["number", "null"]
+        isActive:
+          type: ["boolean", "null"]
+        isFeatured:
+          type: ["boolean", "null"]
+        order:
+          type: ["integer", "null"]
+
+    AdminStats:
+      type: object
+      required: [totalUsers, newUsersToday, totalThreads, totalPosts, activeBans, totalNews, totalDonationProducts]
+      properties:
+        totalUsers:
+          type: integer
+        newUsersToday:
+          type: integer
+        totalThreads:
+          type: integer
+        totalPosts:
+          type: integer
+        activeBans:
+          type: integer
+        totalNews:
+          type: integer
+        totalDonationProducts:
+          type: integer
+        usersByRole:
+          type: object
+          properties:
+            user:
+              type: integer
+            moderator:
+              type: integer
+            admin:
+              type: integer
+            super_admin:
+              type: integer
+        activityByDay:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyActivity"
+
+    DailyActivity:
+      type: object
+      required: [date, posts, newUsers]
+      properties:
+        date:
+          type: string
+        posts:
+          type: integer
+        newUsers:
+          type: integer
